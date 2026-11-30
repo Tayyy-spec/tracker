@@ -39,11 +39,28 @@
   }
 
   function exportFile(state) {
-    var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    var name = 'tracker-backup-' + M.todayKey() + '.json', text = JSON.stringify(state, null, 2);
+    /* no celular, abre a folha de compartilhar ("Salvar em Arquivos"), que funciona também com o tracker
+       instalado na tela inicial; se o aparelho não aceitar, cai no download comum */
+    try {
+      var touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+      var file = touch && typeof File === 'function' ? new File([text], name, { type: 'application/json' }) : null;
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: name }).catch(function (err) {
+          if (!err || err.name !== 'AbortError') downloadFile(text, name);
+        });
+        return;
+      }
+    } catch (e) { /* segue para o download comum */ }
+    downloadFile(text, name);
+  }
+
+  function downloadFile(text, name) {
+    var blob = new Blob([text], { type: 'application/json' });
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
-    a.download = 'tracker-backup-' + M.todayKey() + '.json';
+    a.download = name;
     document.body.appendChild(a);
     a.click();
     a.remove();
