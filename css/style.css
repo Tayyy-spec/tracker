@@ -344,3 +344,18 @@ button, .sq, .cal-text, .g-day { -webkit-tap-highlight-color: transparent; touch
 }
 [data-theme="github"] .goal-card, [data-theme="github"] .objective { border-radius: 6px; }
 [data-theme="github"] .goal-card .fill { background: var(--c); }
+
+/* anéis de porcentagem das metas (substituem os cartões com barra) */
+.goal-cards { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.goal-card { justify-items: center; text-align: center; padding: 12px 10px; gap: 5px; }
+.goal-name { justify-content: center; max-width: 100%; }
+.goal-num { justify-content: center; }
+.goal-num b { font-size: 18px; }
+.chip { justify-self: center; }
+.ring { display: block; }
+.ring-track { fill: none; stroke: var(--track); stroke-width: 8; }
+.ring-track.empty { stroke-dasharray: 3 5; }
+.ring-fill { fill: none; stroke-width: 8; stroke-linecap: round; transition: stroke-dasharray .3s; }
+.ring-text { fill: var(--text); font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.goal-card.hit .ring-track { stroke: transparent; }
+@media (max-width: 640px) { .goal-cards { grid-template-columns: 1fr 1fr; } }

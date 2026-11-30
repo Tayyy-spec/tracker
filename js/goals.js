@@ -6,7 +6,7 @@
   var root;
 
   var CHIP = {
-    hit: 'meta batida', ok: 'no ritmo', missed: 'meta não batida', future: 'ainda não começou'
+    hit: 'completo', ok: 'no ritmo', missed: 'meta não batida', future: 'ainda não começou'
   };
   function plural(n, um, varios) { return n + ' ' + (n === 1 ? um : varios); }
 
@@ -18,27 +18,39 @@
     return '<span class="chip ' + t.status + '">' + CHIP[t.status] + '</span>';
   }
 
+  /* anel de porcentagem: a parte colorida é o quanto da meta já foi feito; fecha por completo ao bater a meta */
+  var R = 34, VOLTA = 2 * Math.PI * R;
+  function ring(pct, color, centro, vazio) {
+    var arco = Math.max(0, Math.min(100, pct)) / 100 * VOLTA;
+    return '<svg class="ring" viewBox="0 0 84 84" width="84" height="84" aria-hidden="true">' +
+      '<circle class="ring-track' + (vazio ? ' empty' : '') + '" cx="42" cy="42" r="' + R + '"></circle>' +
+      (arco > 0 ? '<circle class="ring-fill" cx="42" cy="42" r="' + R + '" style="stroke:' + color + '" stroke-dasharray="' + arco.toFixed(2) + ' ' + VOLTA.toFixed(2) + '" transform="rotate(-90 42 42)"></circle>' : '') +
+      '<text class="ring-text" x="42" y="42" text-anchor="middle" dominant-baseline="central">' + centro + '</text>' +
+      '</svg>';
+  }
+
   function topicCard(t) {
-    var pct = t.goal ? Math.min(100, Math.round(t.filled / t.goal * 100)) : 0;
-    return '<div class="goal-card' + (t.status === 'hit' ? ' hit' : '') + '" style="--c:' + t.color + '">' +
-      '<div class="goal-name"><span class="dot"></span><span title="' + M.esc(t.name) + '">' + M.esc(t.emoji) + ' ' + M.esc(t.name) + '</span></div>' +
+    var pct = t.goal ? Math.min(100, Math.round(t.filled / t.goal * 100)) : 0, hit = t.status === 'hit';
+    var dica = t.goal
+      ? t.name + ': ' + t.filled + ' de ' + t.goal + ' dias (' + pct + '%). Maior sequência no mês: ' + plural(t.bestRun, 'dia', 'dias') + '.'
+      : t.name + ': ' + plural(t.filled, 'dia', 'dias') + ' no mês, sem meta definida. Maior sequência: ' + plural(t.bestRun, 'dia', 'dias') + '.';
+    return '<div class="goal-card' + (hit ? ' hit' : '') + '" style="--c:' + t.color + '" title="' + M.esc(dica) + '">' +
+      ring(pct, t.color, t.goal ? pct + '%' : '–', !t.goal) +
+      '<div class="goal-name"><span class="dot"></span><span>' + M.esc(t.emoji) + ' ' + M.esc(t.name) + '</span></div>' +
       '<div class="goal-num"><b>' + t.filled + '</b>' +
       '<label>de <input class="goal-input" type="number" min="1" max="31" inputmode="numeric" data-goal="' + M.esc(t.id) + '" value="' + (t.goal || '') + '" placeholder="?"' +
       ' title="Meta do mês, em dias. Digite e aperte Enter; deixe vazio para tirar a meta." aria-label="Meta do mês de ' + M.esc(t.name) + ', em dias"> dias</label></div>' +
-      (t.goal ? '<div class="bar"><div class="fill" style="width:' + pct + '%"></div></div>' : '') +
-      chip(t) +
-      '<div class="goal-sub">maior sequência no mês: ' + plural(t.bestRun, 'dia', 'dias') + '</div>' +
+      (hit ? '<span class="chip hit">✓ completo</span>' : chip(t)) +
       '</div>';
   }
 
   function countCard(c) {
     var pct = Math.min(100, Math.round(c.done / c.target * 100));
-    return '<div class="goal-card' + (c.hit ? ' hit' : '') + '" style="--c:' + c.color + '">' +
-      '<div class="goal-name"><span class="dot"></span><span title="' + M.esc(c.name) + '">' + M.esc(c.emoji) + ' ' + M.esc(c.name) + '</span></div>' +
+    return '<div class="goal-card' + (c.hit ? ' hit' : '') + '" style="--c:' + c.color + '" title="' + M.esc(c.name + ': ' + c.done + ' de ' + c.target + ' (' + pct + '%). Meta de quantidade, não depende do mês.') + '">' +
+      ring(pct, c.color, pct + '%', false) +
+      '<div class="goal-name"><span class="dot"></span><span>' + M.esc(c.emoji) + ' ' + M.esc(c.name) + '</span></div>' +
       '<div class="goal-num"><b>' + c.done + '</b><label>de ' + c.target + '</label></div>' +
-      '<div class="bar"><div class="fill" style="width:' + pct + '%"></div></div>' +
-      (c.hit ? '<span class="chip hit">meta batida</span>' : '<span class="chip">faltam ' + (c.target - c.done) + '</span>') +
-      '<div class="goal-sub">meta de quantidade (não depende do mês)</div>' +
+      (c.hit ? '<span class="chip hit">✓ completo</span>' : '<span class="chip">faltam ' + (c.target - c.done) + '</span>') +
       '</div>';
   }
 
