@@ -23,6 +23,7 @@
       T.trackerView.render();
       var after = document.querySelector('.grid-scroll');
       if (after && left) after.scrollLeft = left;
+      if (T.goalsView) T.goalsView.render();
       if (T.calendarView) T.calendarView.render();
       if (T.dayCard) T.dayCard.render();
       if (T.notepad) T.notepad.render();
@@ -114,6 +115,7 @@
     });
 
     T.trackerView.init();
+    if (T.goalsView) T.goalsView.init();
     if (T.calendarView) T.calendarView.init();
     if (T.dayCard) T.dayCard.init();
     if (T.notepad) T.notepad.init();

@@ -28,8 +28,9 @@
         ' aria-pressed="' + filled + '" aria-label="' + M.esc(tp.name) + ', dia ' + (i + 1) + '" title="' + title + '"' +
         (future ? ' disabled' : '') + '></button>';
     });
-    h += '<div class="g-stat">' + M.monthTotal(st, tp.id, v.year, v.month) + '/' + keys.length +
-      ' · 🔥 ' + M.streak(st, tp.id, today) + '</div>';
+    var total = M.monthTotal(st, tp.id, v.year, v.month), hit = tp.goal && total >= tp.goal;
+    h += '<div class="g-stat' + (hit ? ' hit' : '') + '" title="' + (tp.goal ? 'Meta do mês: ' + tp.goal + ' dias' : 'Sem meta do mês') + '">' +
+      (hit ? '✓ ' : '') + total + '/' + (tp.goal || keys.length) + ' · 🔥 ' + M.streak(st, tp.id, today) + '</div>';
     return h;
   }
 

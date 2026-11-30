@@ -32,7 +32,7 @@
   function uid(prefix) { return prefix + '_' + Math.random().toString(36).slice(2, 10); }
 
   // ---------- estado ----------
-  function emptyState() { return { version: 1, topics: [], days: {}, notes: '' }; }
+  function emptyState() { return { version: 1, topics: [], days: {}, notes: '', goals: [] }; }
   function validate(obj) {
     return !!obj && obj.version === 1 && Array.isArray(obj.topics) &&
       !!obj.days && typeof obj.days === 'object' && !Array.isArray(obj.days);
@@ -48,7 +48,21 @@
       if (t.type === 'count') {
         t.target = Math.max(1, parseInt(t.target, 10) || 1);
         t.manualCount = Math.max(0, parseInt(t.manualCount, 10) || 0);
+      } else {
+        t.goal = cleanGoal(t.goal);   // meta do mês, em dias (0 = sem meta)
       }
+    });
+    /* objetivos grandes: título, prazo opcional e etapas */
+    state.goals = (Array.isArray(state.goals) ? state.goals : []).filter(function (g) {
+      return g && typeof g.id === 'string' && typeof g.title === 'string';
+    }).map(function (g) {
+      return {
+        id: g.id, title: g.title, due: isDateKey(g.due) ? g.due : '', done: !!g.done,
+        createdAt: isDateKey(g.createdAt) ? g.createdAt : '',
+        steps: (Array.isArray(g.steps) ? g.steps : []).filter(function (s) { return s && typeof s.id === 'string'; }).map(function (s) {
+          return { id: s.id, text: typeof s.text === 'string' ? s.text : '', done: !!s.done };
+        })
+      };
     });
     Object.keys(state.days).forEach(function (key) {
       var d = state.days[key] || {};
@@ -63,6 +77,8 @@
     });
     return state;
   }
+  function cleanGoal(v) { var n = parseInt(v, 10); return n >= 1 ? Math.min(31, n) : 0; }
+  function isDateKey(s) { return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s); }
   function getDay(state, key) {
     if (!state.days[key]) state.days[key] = { tasks: [], notesHtml: '', marks: [] };
     return state.days[key];
@@ -110,6 +126,107 @@
     });
     return n;
   }
+  /* maior sequência de dias seguidos preenchidos dentro de uma lista de dias */
+  function bestRun(state, topicId, keys) {
+    var best = 0, run = 0;
+    keys.forEach(function (k) {
+      if (isFilled(state, topicId, k)) { run++; if (run > best) best = run; } else run = 0;
+    });
+    return best;
+  }
+  /* Situação da meta do mês de um tópico.
+     status: none (sem meta) · hit (batida) · ok (no ritmo) · behind (atrasada, ainda dá) ·
+             lost (não dá mais neste mês) · missed (mês passado, não bateu) · future (mês que ainda não começou) */
+  function goalStatus(filled, goal, keys, today, filledToday) {
+    var n = keys.length, past = keys[n - 1] < today, future = keys[0] > today;
+    var before = keys.filter(function (k) { return k < today; }).length;          // dias do mês já encerrados
+    var left = past ? 0 : future ? n : n - before - (filledToday ? 1 : 0);        // dias em que ainda dá para marcar
+    var need = Math.max(0, goal - filled), status;
+    if (!goal) status = 'none';
+    else if (filled >= goal) status = 'hit';
+    else if (past) status = 'missed';
+    else if (future) status = 'future';
+    else if (need > left) status = 'lost';
+    else status = filled >= Math.floor(goal * before / n) ? 'ok' : 'behind';
+    return { status: status, need: need, left: left };
+  }
+  function monthSummary(state, y, m, today) {
+    var keys = monthKeys(y, m), prev = new Date(y, m - 1, 1), prevKeys = monthKeys(prev.getFullYear(), prev.getMonth());
+    var out = { topics: [], counts: [], goalsSet: 0, goalsHit: 0, filledTotal: 0, prevFilledTotal: 0, tasksDone: 0, tasksTotal: 0, days: keys.length };
+    state.topics.forEach(function (tp) {
+      if (tp.archived) return;
+      if (tp.type === 'count') {
+        var p = countProgress(state, tp);
+        out.counts.push({ id: tp.id, name: tp.name, emoji: tp.emoji, color: safeColor(tp.color), done: p, target: tp.target, hit: p >= tp.target });
+        return;
+      }
+      var filled = keys.filter(function (k) { return isFilled(state, tp.id, k); }).length, goal = tp.goal || 0;
+      var gs = goalStatus(filled, goal, keys, today, isFilled(state, tp.id, today));
+      out.topics.push({
+        id: tp.id, name: tp.name, emoji: tp.emoji, color: safeColor(tp.color), filled: filled, goal: goal,
+        status: gs.status, need: gs.need, left: gs.left, bestRun: bestRun(state, tp.id, keys)
+      });
+      out.filledTotal += filled;
+      out.prevFilledTotal += prevKeys.filter(function (k) { return isFilled(state, tp.id, k); }).length;
+      if (goal) { out.goalsSet++; if (gs.status === 'hit') out.goalsHit++; }
+    });
+    keys.forEach(function (k) {
+      var d = state.days[k];
+      if (!d) return;
+      out.tasksTotal += d.tasks.length;
+      out.tasksDone += d.tasks.filter(function (t) { return t.done; }).length;
+    });
+    return out;
+  }
+  /* andamento de um objetivo grande: pelas etapas, ou pela caixinha dele quando não há etapas */
+  function daysBetween(a, b) {
+    var p = a.split('-').map(Number), q = b.split('-').map(Number);
+    return Math.round((Date.UTC(q[0], q[1] - 1, q[2]) - Date.UTC(p[0], p[1] - 1, p[2])) / 86400000);
+  }
+  function goalProgress(goal, today) {
+    var total = goal.steps.length, done = goal.steps.filter(function (s) { return s.done; }).length;
+    var complete = total ? done === total : !!goal.done;
+    var left = goal.due ? daysBetween(today, goal.due) : null;
+    return {
+      done: done, total: total, complete: complete,
+      pct: total ? Math.round(done / total * 100) : (complete ? 100 : 0),
+      daysLeft: left, late: !complete && left !== null && left < 0
+    };
+  }
+  function findGoal(state, id) {
+    for (var i = 0; i < state.goals.length; i++) if (state.goals[i].id === id) return state.goals[i];
+    return null;
+  }
+  function addGoal(state, title, today) {
+    var g = { id: uid('g'), title: String(title || '').trim(), due: '', done: false, steps: [], createdAt: today || todayKey() };
+    state.goals.push(g);
+    return g;
+  }
+  function updateGoal(state, id, data) {
+    var g = findGoal(state, id);
+    if (!g) return;
+    if ('title' in data && String(data.title || '').trim()) g.title = String(data.title).trim();
+    if ('due' in data) g.due = isDateKey(data.due) ? data.due : '';
+    if ('done' in data) g.done = !!data.done;
+  }
+  function deleteGoal(state, id) { state.goals = state.goals.filter(function (g) { return g.id !== id; }); }
+  function addGoalStep(state, id, text) {
+    var g = findGoal(state, id), t = String(text || '').trim();
+    if (g && t) g.steps.push({ id: uid('s'), text: t, done: false });
+  }
+  function toggleGoalStep(state, id, stepId) {
+    var g = findGoal(state, id);
+    if (g) g.steps.forEach(function (s) { if (s.id === stepId) s.done = !s.done; });
+  }
+  function deleteGoalStep(state, id, stepId) {
+    var g = findGoal(state, id);
+    if (g) g.steps = g.steps.filter(function (s) { return s.id !== stepId; });
+  }
+  function setTopicGoal(state, id, value) {
+    var t = findTopic(state, id);
+    if (t && t.type !== 'count') t.goal = cleanGoal(value);
+  }
+
   function daySummary(state, key) {
     var d = state.days[key];
     if (!d) return { done: 0, total: 0, topicIds: [] };
@@ -150,6 +267,8 @@
     if (t.type === 'count') {
       t.target = Math.max(1, parseInt(data.target, 10) || 1);
       t.manualCount = 0;
+    } else {
+      t.goal = cleanGoal(data.goal);
     }
     state.topics.push(t);
     return t;
@@ -202,6 +321,9 @@
     monthTotal: monthTotal, streak: streak, countProgress: countProgress,
     daySummary: daySummary, groupByCategory: groupByCategory,
     toggleMark: toggleMark, addTopic: addTopic, updateTopic: updateTopic, deleteTopic: deleteTopic,
-    adjustCount: adjustCount, addTask: addTask, deleteTask: deleteTask, setNotes: setNotes
+    adjustCount: adjustCount, addTask: addTask, deleteTask: deleteTask, setNotes: setNotes,
+    bestRun: bestRun, goalStatus: goalStatus, monthSummary: monthSummary, goalProgress: goalProgress, daysBetween: daysBetween,
+    findGoal: findGoal, addGoal: addGoal, updateGoal: updateGoal, deleteGoal: deleteGoal,
+    addGoalStep: addGoalStep, toggleGoalStep: toggleGoalStep, deleteGoalStep: deleteGoalStep, setTopicGoal: setTopicGoal
   };
 })();
