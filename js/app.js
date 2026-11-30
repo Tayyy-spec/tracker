@@ -18,7 +18,11 @@
     render: function () {
       var label = new Date(app.view.year, app.view.month, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
       document.getElementById('month-label').textContent = label;
+      /* a grade é refeita a cada mudança; em tela pequena ela rola de lado, então guarda a posição */
+      var before = document.querySelector('.grid-scroll'), left = before ? before.scrollLeft : 0;
       T.trackerView.render();
+      var after = document.querySelector('.grid-scroll');
+      if (after && left) after.scrollLeft = left;
       if (T.calendarView) T.calendarView.render();
       if (T.dayCard) T.dayCard.render();
       if (T.notepad) T.notepad.render();
@@ -46,6 +50,19 @@
       var d = new Date();
       app.view.year = d.getFullYear(); app.view.month = d.getMonth();
       app.render();
+      app.showToday(true);
+    },
+    /* no celular: rola a grade de progresso até a coluna de hoje e, se pedido, a página até o dia de hoje */
+    showToday: function (alsoCalendar) {
+      if (!window.matchMedia || !window.matchMedia('(max-width: 700px)').matches) return;
+      var box = document.querySelector('.grid-scroll'), col = document.querySelector('.g-day.today');
+      if (box && col) {
+        var first = box.querySelector('.g-label, .g-head');
+        var fixed = first ? first.getBoundingClientRect().width : 120;
+        box.scrollLeft += col.getBoundingClientRect().left - box.getBoundingClientRect().left - fixed - (box.clientWidth - fixed) / 2;
+      }
+      var day = alsoCalendar && document.querySelector('.cal-day.today');
+      if (day && day.scrollIntoView) day.scrollIntoView({ block: 'center' });
     }
   };
 
@@ -68,6 +85,9 @@
     if (!THEMES[name]) name = 'light';
     document.documentElement.setAttribute('data-theme', name);
     document.getElementById('theme-select').value = name;
+    /* a barra do sistema (no celular) acompanha a cor do topo */
+    var meta = document.querySelector('meta[name="theme-color"]'), bar = document.querySelector('.topbar');
+    if (meta && bar) meta.setAttribute('content', getComputedStyle(bar).backgroundColor);
     return name;
   }
 
@@ -98,6 +118,7 @@
     if (T.dayCard) T.dayCard.init();
     if (T.notepad) T.notepad.init();
     app.render();
+    app.showToday(false);
     if (loaded.warning) app.notify(loaded.warning);
   }
 

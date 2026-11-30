@@ -111,6 +111,9 @@
     form.reset();
     document.getElementById('topic-form-title').textContent = topic ? 'Editar tópico' : 'Novo tópico';
     document.getElementById('type-field').disabled = !!topic;
+    /* arquivar e excluir também ficam aqui dentro, porque no celular não há como "passar o mouse" no nome */
+    document.getElementById('topic-extra').hidden = !topic;
+    document.getElementById('topic-archive').textContent = topic && topic.archived ? 'Restaurar' : 'Arquivar';
     if (topic) {
       form.elements.name.value = topic.name;
       form.elements.emoji.value = topic.emoji || '';
@@ -192,6 +195,19 @@
     form.addEventListener('submit', onSubmit);
     form.addEventListener('change', syncTargetField);
     document.getElementById('topic-cancel').addEventListener('click', closeForm);
+    document.getElementById('topic-archive').addEventListener('click', function () {
+      var st = T.app.state, id = editingId;
+      if (!id) return;
+      M.updateTopic(st, id, { archived: !M.findTopic(st, id).archived });
+      closeForm(); T.app.commit();
+    });
+    document.getElementById('topic-delete').addEventListener('click', function () {
+      var st = T.app.state, id = editingId, tp = id && M.findTopic(st, id);
+      if (!tp) return;
+      if (!confirm('Excluir o tópico “' + tp.name + '”? As marcas dele serão apagadas e as tarefas ligadas ficarão sem tópico.')) return;
+      M.deleteTopic(st, id);
+      closeForm(); T.app.commit();
+    });
     overlay.addEventListener('mousedown', function (ev) { if (ev.target === overlay) closeForm(); });
   }
 

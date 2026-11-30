@@ -196,3 +196,60 @@ main { padding: 16px 24px 48px; display: grid; grid-template-columns: minmax(0, 
 /* tema GitHub: botão principal verde, como no site */
 [data-theme="github"] .btn.primary { background: #238636; border-color: #2ea043; }
 [data-theme="github"] .topbar { background: #010409; }
+
+/* ---------- celular (iPhone) ---------- */
+/* espaço para o entalhe e a barra inferior quando aberto como aplicativo */
+.topbar { padding-top: calc(12px + env(safe-area-inset-top)); padding-left: max(24px, env(safe-area-inset-left)); padding-right: max(24px, env(safe-area-inset-right)); }
+main { padding-bottom: calc(48px + env(safe-area-inset-bottom)); }
+html { -webkit-text-size-adjust: 100%; }
+button, .sq, .cal-text, .g-day { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+
+@media (max-width: 640px) {
+  /* topo enxuto: título e mês na primeira linha, tema e backups na segunda, e não fica preso na tela */
+  .topbar { position: static; gap: 8px; padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); padding-bottom: 10px; }
+  .topbar h1 { font-size: 17px; margin-right: auto; }
+  .topbar .spacer { flex-basis: 100%; height: 0; }
+  #month-label { min-width: 0; font-size: 14px; padding: 0 2px; }
+  .nav { gap: 4px; }
+  .nav .btn { padding: 6px 10px; }
+  #theme-select, #export-btn, #import-btn { font-size: 13px; padding: 6px 8px; flex: 1; min-width: 0; }
+  main { padding-top: 12px; gap: 12px; }
+  .col-main { gap: 12px; }
+  .panel { padding: 12px; }
+
+  /* o iPhone dá zoom na tela se o campo tiver letra menor que 16px */
+  input, select, textarea, [contenteditable] { font-size: 16px !important; }
+  .modal input[type=color] { font-size: inherit !important; }
+
+  /* quadradinhos e botões maiores para o dedo */
+  .grid { grid-template-columns: 112px repeat(var(--n), 30px) 88px; gap: 4px; }
+  .g-label { height: 32px; }
+  .g-day { font-size: 12px; padding: 4px 0; }
+  .step { width: 30px; height: 30px; }
+  .cal-day { padding: 8px 10px 6px; gap: 5px; }
+  .cal-task { font-size: 15px; gap: 8px; }
+  .cal-task input { width: 20px; height: 20px; margin-top: 0; }
+  .cal-open { font-size: 16px; padding: 2px 8px; }
+  .task input[type=checkbox] { width: 22px; height: 22px; }
+  .tb-btn { width: 36px; height: 34px; }
+  .tb-sw { width: 26px; height: 26px; }
+  .overlay { padding: calc(12px + env(safe-area-inset-top)) 10px calc(12px + env(safe-area-inset-bottom)); }
+  .modal { padding: 16px; }
+  .modal-actions .btn { padding: 9px 16px; }
+}
+/* em tela de toque não existe "passar o mouse": os botões de editar/arquivar do tópico aparecem ao tocar no nome */
+@media (hover: none) {
+  .g-label:hover .acts { display: none; }
+  .g-label:focus-within .acts { display: flex; }
+}
+.modal-extra { display: flex; gap: 8px; margin-right: auto; }
+.btn.danger { color: #c62828; }
+[data-theme="dark"] .btn.danger, [data-theme="github"] .btn.danger { color: #f85149; }
+@media (max-width: 640px) {
+  .modal { min-width: 0; }
+  .modal label { min-width: 0; }
+  .modal label > input:not([type=color]):not([type=radio]):not([type=checkbox]):not(.short), .modal label > select { width: 100%; min-width: 0; }
+  .modal-actions { flex-wrap: wrap; }
+  /* o título "Tópico" fica preso à esquerda, junto com os nomes, quando a grade rola */
+  .grid > .g-head:first-child { position: sticky; left: 0; z-index: 1; background: var(--card); }
+}
