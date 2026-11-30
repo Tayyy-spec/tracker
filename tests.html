@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Testes — Tracker</title>
+<style>
+  body { font: 14px system-ui, sans-serif; padding: 16px; }
+  .ok { color: #1a7f37; }
+  .fail { color: #c62828; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1>Testes</h1>
+<p id="summary">Rodando…</p>
+<div id="log"></div>
+<script src="js/model.js"></script>
+<script src="js/store.js"></script>
+<script src="js/editor.js"></script>
+<script>
+  var passed = 0, failed = 0, log = document.getElementById('log');
+  function line(cls, text) {
+    var d = document.createElement('div');
+    d.className = cls; d.textContent = text; log.appendChild(d);
+  }
+  function test(name, fn) {
+    try { fn(); passed++; line('ok', '✓ ' + name); }
+    catch (e) { failed++; line('fail', '✗ ' + name + '\n   ' + e.message); }
+  }
+  function eq(actual, expected) {
+    var a = JSON.stringify(actual), b = JSON.stringify(expected);
+    if (a !== b) throw new Error('esperado ' + b + ', veio ' + a);
+  }
+</script>
+<script src="tests/model.test.js"></script>
+<script src="tests/store.test.js"></script>
+<script src="tests/editor.test.js"></script>
+<script>
+  document.getElementById('summary').textContent = passed + ' passaram, ' + failed + ' falharam';
+  document.title = (failed ? 'FALHOU' : 'OK') + ' — ' + passed + '/' + (passed + failed);
+</script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tracker</title>
+<link rel="stylesheet" href="css/style.css?v=10">
+</head>
+<body>
+<header class="topbar">
+  <h1>Tracker</h1>
+  <div class="nav">
+    <button class="btn" id="prev-month" title="Mês anterior" aria-label="Mês anterior">‹</button>
+    <span id="month-label"></span>
+    <button class="btn" id="next-month" title="Próximo mês" aria-label="Próximo mês">›</button>
+    <button class="btn" id="go-today">Hoje</button>
+  </div>
+  <div class="spacer"></div>
+  <select id="theme-select" class="btn" title="Tema de cores" aria-label="Tema de cores">
+    <option value="light">Tema: claro</option>
+    <option value="dark">Tema: escuro</option>
+    <option value="slate">Tema: cinza-azulado</option>
+    <option value="github">Tema: GitHub</option>
+  </select>
+  <button class="btn" id="export-btn">Exportar backup</button>
+  <button class="btn" id="import-btn">Importar backup</button>
+  <input type="file" id="import-file" accept="application/json,.json" hidden>
+</header>
+
+<div id="notice" class="notice" hidden>
+  <span id="notice-text"></span>
+  <button class="icon" id="notice-close" title="Fechar aviso" aria-label="Fechar aviso">✕</button>
+</div>
+
+<main>
+  <div class="col-main">
+    <section id="tracker" class="panel"></section>
+    <section id="calendar" class="panel"></section>
+  </div>
+  <aside id="notepad" class="panel notepad" aria-label="Bloco de notas"></aside>
+</main>
+
+<div id="day-overlay" class="overlay" hidden>
+  <div id="daycard" class="modal daycard" role="dialog" aria-modal="true" aria-label="Dia"></div>
+</div>
+
+<div id="topic-overlay" class="overlay" hidden>
+  <form id="topic-form" class="modal" autocomplete="off">
+    <h3 id="topic-form-title">Novo tópico</h3>
+    <label>Nome
+      <input name="name" required maxlength="60">
+    </label>
+    <div class="row">
+      <label>Emoji
+        <input name="emoji" maxlength="4" class="short">
+      </label>
+      <label>Cor
+        <input name="color" type="color" value="#4f7cac">
+      </label>
+    </div>
+    <label>Categoria
+      <input name="category" list="cat-list" maxlength="40" placeholder="Ex.: Saúde">
+    </label>
+    <datalist id="cat-list"></datalist>
+    <fieldset id="type-field">
+      <legend>Tipo</legend>
+      <label class="radio"><input type="radio" name="type" value="habit" checked> Hábito diário (quadradinhos por dia)</label>
+      <label class="radio"><input type="radio" name="type" value="count"> Meta de quantidade (barra, ex.: 3/12)</label>
+    </fieldset>
+    <label id="target-field" hidden>Meta
+      <input name="target" type="number" min="1" step="1" value="10">
+    </label>
+    <div class="modal-actions">
+      <button type="button" class="btn" id="topic-cancel">Cancelar</button>
+      <button type="submit" class="btn primary">Salvar</button>
+    </div>
+  </form>
+</div>
+
+<script src="js/model.js?v=10"></script>
+<script src="js/store.js?v=10"></script>
+<script src="js/editor.js?v=10"></script>
+<script src="js/tracker.js?v=10"></script>
+<script src="js/calendar.js?v=10"></script>
+<script src="js/daycard.js?v=10"></script>
+<script src="js/notepad.js?v=10"></script>
+<script src="js/app.js?v=10"></script>
+</body>
+</html>
