@@ -32,7 +32,7 @@
   function uid(prefix) { return prefix + '_' + Math.random().toString(36).slice(2, 10); }
 
   // ---------- estado ----------
-  function emptyState() { return { version: 1, topics: [], days: {}, notes: '', goals: [] }; }
+  function emptyState() { return { version: 1, topics: [], days: {}, notes: '', goals: [], weeks: {} }; }
   function validate(obj) {
     return !!obj && obj.version === 1 && Array.isArray(obj.topics) &&
       !!obj.days && typeof obj.days === 'object' && !Array.isArray(obj.days);
@@ -52,6 +52,17 @@
         t.goal = cleanGoal(t.goal);   // meta do mês, em dias (0 = sem meta)
       }
     });
+    /* metas da semana: uma lista por semana, guardada pela data do domingo em que a semana começa */
+    var weeks = {};
+    if (state.weeks && typeof state.weeks === 'object' && !Array.isArray(state.weeks)) {
+      Object.keys(state.weeks).forEach(function (k) {
+        if (!isDateKey(k) || !Array.isArray(state.weeks[k])) return;
+        var list = state.weeks[k].filter(function (g) { return g && typeof g.id === 'string' && typeof g.text === 'string' && g.text.trim(); })
+          .map(function (g) { return { id: g.id, text: g.text, done: !!g.done }; });
+        if (list.length) weeks[weekStart(k)] = (weeks[weekStart(k)] || []).concat(list);
+      });
+    }
+    state.weeks = weeks;
     /* objetivos grandes: título, prazo opcional e etapas */
     state.goals = (Array.isArray(state.goals) ? state.goals : []).filter(function (g) {
       return g && typeof g.id === 'string' && typeof g.title === 'string';
@@ -227,6 +238,54 @@
     if (t && t.type !== 'count') t.goal = cleanGoal(value);
   }
 
+  /* ---------- metas da semana ---------- */
+  /* a semana vai de domingo a sábado, como o calendário; devolve a data do domingo */
+  function weekStart(key) {
+    var p = key.split('-').map(Number);
+    return addDays(key, -new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay());
+  }
+  function weekGoals(state, week) { return state.weeks[week] || []; }
+  function weekSummary(state, week, today) {
+    var list = weekGoals(state, week), done = list.filter(function (g) { return g.done; }).length;
+    var end = addDays(week, 6), cur = weekStart(today) === week;
+    return {
+      start: week, end: end, total: list.length, done: done,
+      pct: list.length ? Math.round(done / list.length * 100) : 0,
+      complete: list.length > 0 && done === list.length,
+      current: cur, past: end < today, future: week > today,
+      daysLeft: cur ? daysBetween(today, end) : null
+    };
+  }
+  function addWeekGoal(state, week, text) {
+    var t = String(text || '').trim();
+    if (!t) return null;
+    var g = { id: uid('w'), text: t, done: false };
+    week = weekStart(week);
+    (state.weeks[week] = state.weeks[week] || []).push(g);
+    return g;
+  }
+  function toggleWeekGoal(state, week, id) {
+    weekGoals(state, week).forEach(function (g) { if (g.id === id) g.done = !g.done; });
+  }
+  function renameWeekGoal(state, week, id, text) {
+    var t = String(text || '').trim();
+    if (t) weekGoals(state, week).forEach(function (g) { if (g.id === id) g.text = t; });
+  }
+  function deleteWeekGoal(state, week, id) {
+    if (!state.weeks[week]) return;
+    state.weeks[week] = state.weeks[week].filter(function (g) { return g.id !== id; });
+    if (!state.weeks[week].length) delete state.weeks[week];
+  }
+  /* leva o que ficou sem fazer em uma semana para outra; devolve quantas metas mudaram de semana */
+  function moveWeekPending(state, from, to) {
+    var list = weekGoals(state, from), pend = list.filter(function (g) { return !g.done; });
+    if (!pend.length || from === to) return 0;
+    state.weeks[to] = (state.weeks[to] || []).concat(pend);
+    state.weeks[from] = list.filter(function (g) { return g.done; });
+    if (!state.weeks[from].length) delete state.weeks[from];
+    return pend.length;
+  }
+
   function daySummary(state, key) {
     var d = state.days[key];
     if (!d) return { done: 0, total: 0, topicIds: [] };
@@ -324,6 +383,8 @@
     adjustCount: adjustCount, addTask: addTask, deleteTask: deleteTask, setNotes: setNotes,
     bestRun: bestRun, goalStatus: goalStatus, monthSummary: monthSummary, goalProgress: goalProgress, daysBetween: daysBetween,
     findGoal: findGoal, addGoal: addGoal, updateGoal: updateGoal, deleteGoal: deleteGoal,
-    addGoalStep: addGoalStep, toggleGoalStep: toggleGoalStep, deleteGoalStep: deleteGoalStep, setTopicGoal: setTopicGoal
+    addGoalStep: addGoalStep, toggleGoalStep: toggleGoalStep, deleteGoalStep: deleteGoalStep, setTopicGoal: setTopicGoal,
+    weekStart: weekStart, weekGoals: weekGoals, weekSummary: weekSummary, addWeekGoal: addWeekGoal, toggleWeekGoal: toggleWeekGoal,
+    renameWeekGoal: renameWeekGoal, deleteWeekGoal: deleteWeekGoal, moveWeekPending: moveWeekPending
   };
 })();
