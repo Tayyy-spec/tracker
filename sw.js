@@ -1,7 +1,7 @@
 /* Faz o tracker abrir sem internet: guarda uma cópia dos arquivos no aparelho.
    Com internet, sempre busca a versão mais nova; sem internet, usa a cópia guardada.
    Os dados do tracker (marcações e notas) não passam por aqui: ficam no próprio navegador. */
-var CACHE = 'tracker-arquivos-v4';
+var CACHE = 'tracker-arquivos-v5';
 var FILES = ['./', 'index.html', 'css/style.css', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png',
   'js/model.js', 'js/store.js', 'js/editor.js', 'js/tracker.js', 'js/week.js', 'js/goals.js', 'js/calendar.js', 'js/daycard.js', 'js/notepad.js', 'js/app.js'];
 

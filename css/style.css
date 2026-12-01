@@ -11,12 +11,12 @@
   --accent: #4f7fc4; --today: #e0a52e; --soft: #282c34; --hover: #333843; --track: #30353e;
   --sqline: #4b525e; --ok: #6fcf8a;
 }
-/* cores do tema escuro do GitHub: página bem escura, caixas um tom acima e bordas nítidas */
+/* cores do tema escuro de alto contraste do GitHub: fundo quase preto, letra branca e bordas claras */
 [data-theme="github"] {
   color-scheme: dark;
-  --bg: #010409; --card: #0d1117; --field: #151b23; --line: #3d444d; --text: #f0f6fc; --muted: #9198a1;
-  --accent: #1f6feb; --today: #f78166; --soft: #151b23; --hover: #262c36; --track: #212830;
-  --sqline: #3d444d; --ok: #3fb950;
+  --bg: #010409; --card: #0a0c10; --field: #151b23; --line: #7a828e; --text: #ffffff; --muted: #b7bdc8;
+  --accent: #409eff; --today: #ff967d; --soft: #1c2128; --hover: #30363d; --track: #3d444d;
+  --sqline: #7a828e; --ok: #2bd853;
 }
 [data-theme="slate"] {
   --bg: #e8ecf1; --card: #f6f8fa; --field: #fff; --line: #cdd5de; --text: #1f2933; --muted: #62707e;
@@ -195,41 +195,41 @@ main { padding: 16px 24px 48px; display: grid; grid-template-columns: minmax(0, 
 .rich [style*="background-color"], .cal-text [style*="background-color"] { color: #222; }
 /* ---------- tema GitHub: detalhes que deixam a página parecida com o site ---------- */
 [data-theme="github"] body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; }
-[data-theme="github"] .topbar { background: #010409; border-bottom-color: #3d444d; }
+[data-theme="github"] .topbar { background: #010409; border-bottom-color: #7a828e; }
 [data-theme="github"] .panel, [data-theme="github"] .modal { border-radius: 6px; }
-[data-theme="github"] .modal { border: 1px solid #3d444d; box-shadow: 0 16px 48px rgba(1, 4, 9, .85); }
+[data-theme="github"] .modal { border: 1px solid #7a828e; box-shadow: 0 16px 48px rgba(1, 4, 9, .85); }
 [data-theme="github"] .overlay { background: rgba(1, 4, 9, .6); }
 /* botões cinza com borda, e o principal verde */
-[data-theme="github"] .btn { background: #212830; border-color: #3d444d; border-radius: 6px; font-weight: 500; }
-[data-theme="github"] .btn:hover { background: #262c36; border-color: #656c76; }
+[data-theme="github"] .btn { background: #272b33; border-color: #7a828e; border-radius: 6px; font-weight: 500; }
+[data-theme="github"] .btn:hover { background: #3d444d; border-color: #b7bdc8; }
 [data-theme="github"] .btn.primary { background: #238636; border-color: rgba(240, 246, 252, .1); color: #fff; }
 [data-theme="github"] .btn.primary:hover { background: #29903b; filter: none; }
 [data-theme="github"] .btn.danger { color: #f85149; }
 [data-theme="github"] .btn.danger:hover { background: #b62324; border-color: #b62324; color: #fff; }
-[data-theme="github"] .icon:hover { color: #4493f8; }
+[data-theme="github"] .icon:hover { color: #71b7ff; }
 /* quadradinhos como o gráfico de contribuições: cantos retos, vazios bem visíveis, preenchidos em verde */
-[data-theme="github"] .sq { border-radius: 3px; background: #151b23; border: 1px solid #3d444d; }
-[data-theme="github"] .sq:hover:not(:disabled) { border-color: #9198a1; }
+[data-theme="github"] .sq { border-radius: 3px; background: #151b23; border: 1px solid #7a828e; }
+[data-theme="github"] .sq:hover:not(:disabled) { border-color: #d9dee3; }
 [data-theme="github"] .sq.filled { background: #39d353; border-color: #39d353; }
-[data-theme="github"] .sq.today { box-shadow: 0 0 0 2px #f78166; }
-[data-theme="github"] .sq:disabled { opacity: .45; }
+[data-theme="github"] .sq.today { box-shadow: 0 0 0 2px #ff967d; }
+[data-theme="github"] .sq:disabled { opacity: .6; }
 [data-theme="github"] .sq.ghost { background: none; border-style: dashed; }
 [data-theme="github"] .fill { background: #2ea043; }
-[data-theme="github"] .g-cat { border-radius: 6px; border: 1px solid #3d444d; }
+[data-theme="github"] .g-cat { border-radius: 6px; border: 1px solid #7a828e; }
 [data-theme="github"] .g-day.today { color: #010409; }
 /* calendário e campos */
 [data-theme="github"] .cal-day { border-radius: 6px; }
-[data-theme="github"] .cal-day:hover { border-color: #656c76; }
-[data-theme="github"] .cal-day:focus-within, [data-theme="github"] .rich:focus { border-color: #1f6feb; box-shadow: 0 0 0 1px #1f6feb; }
-[data-theme="github"] .cal-day.today { border-color: #f78166; box-shadow: 0 0 0 1px #f78166; }
-[data-theme="github"] .cal-top .num { color: #f0f6fc; }
-[data-theme="github"] .modal input:not([type=radio]):not([type=checkbox]):not([type=color]), [data-theme="github"] .modal select { border-radius: 6px; background: #0d1117; }
-[data-theme="github"] .modal input:focus, [data-theme="github"] .modal select:focus { outline: 2px solid #1f6feb; outline-offset: -1px; }
-[data-theme="github"] input[type=checkbox], [data-theme="github"] input[type=radio] { accent-color: #1f6feb; }
-[data-theme="github"] .toolbar { border: 1px solid #3d444d; border-radius: 6px; }
-[data-theme="github"] .tb-btn { border-radius: 6px; background: #212830; }
+[data-theme="github"] .cal-day:hover { border-color: #b7bdc8; }
+[data-theme="github"] .cal-day:focus-within, [data-theme="github"] .rich:focus { border-color: #409eff; box-shadow: 0 0 0 1px #409eff; }
+[data-theme="github"] .cal-day.today { border-color: #ff967d; box-shadow: 0 0 0 1px #ff967d; }
+[data-theme="github"] .cal-top .num { color: #ffffff; }
+[data-theme="github"] .modal input:not([type=radio]):not([type=checkbox]):not([type=color]), [data-theme="github"] .modal select { border-radius: 6px; background: #010409; }
+[data-theme="github"] .modal input:focus, [data-theme="github"] .modal select:focus { outline: 2px solid #409eff; outline-offset: -1px; }
+[data-theme="github"] input[type=checkbox], [data-theme="github"] input[type=radio] { accent-color: #409eff; }
+[data-theme="github"] .toolbar { border: 1px solid #7a828e; border-radius: 6px; }
+[data-theme="github"] .tb-btn { border-radius: 6px; background: #272b33; }
 [data-theme="github"] .notepad-text, [data-theme="github"] .notes { background: #010409; border-radius: 6px; }
-[data-theme="github"] .cal-add::placeholder, [data-theme="github"] .g-add::placeholder { color: #9198a1; }
+[data-theme="github"] .cal-add::placeholder, [data-theme="github"] .g-add::placeholder { color: #b7bdc8; }
 [data-theme="github"] h2 { font-weight: 600; }
 
 /* ---------- celular (iPhone) ---------- */
